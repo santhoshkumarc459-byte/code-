@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshFold – Laundry Management System</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- ============================================================
+       EMBEDDED CSS
+  ============================================================ -->
+  <style>
+    /* ── CSS Variables / Design Tokens ────────────────────────── */
+    :root {
+      --green-900: #064e3b;
+      --green-700: #047857;
+      --green-500: #10b981;
+      --green-400: #34d399;
+      --green-300: #6ee7b7;
+      --green-100: #d1fae5;
+      --green-50:  #ecfdf5;
+      --white:     #ffffff;
+      --gray-50:   #f9fafb;
+      --gray-100:  #f3f4f6;
+      --gray-200:  #e5e7eb;
+      --gray-400:  #9ca3af;
+      --gray-600:  #4b5563;
+      --gray-800:  #1f2937;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 16px rgba(4,120,87,.12), 0 2px 6px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 40px rgba(4,120,87,.18), 0 4px 12px rgba(0,0,0,.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: .3s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 40%, var(--green-500) 100%);
+      min-height: 100vh;
+      color: var(--gray-800);
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background bubbles ──────────────────────────── */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      opacity: .12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--green-300), transparent 70%);
+      top: -200px; right: -200px;
+      animation: floatBubble 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, var(--green-400), transparent 70%);
+      bottom: -150px; left: -150px;
+      animation: floatBubble 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes floatBubble {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 30px) scale(1.08); }
+    }
+
+    /* ── Main wrapper ─────────────────────────────────────────── */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Page container (glassmorphism card) ──────────────────── */
+    .page {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 40px 36px;
+      animation: slideUp .45s cubic-bezier(.4,0,.2,1);
+    }
+    .page.active { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(28px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0)   scale(1);   }
+    }
+
+    /* ── Logo / Hero header ───────────────────────────────────── */
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .brand-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--green-700), var(--green-400));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; color: var(--white);
+      box-shadow: 0 8px 24px rgba(4,120,87,.35);
+    }
+    .brand-name {
+      font-size: 26px; font-weight: 800;
+      background: linear-gradient(90deg, var(--green-900), var(--green-500));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .brand-tagline {
+      font-size: 12px; font-weight: 500;
+      color: var(--gray-400); letter-spacing: 1.5px; text-transform: uppercase;
+      margin-top: -6px;
+    }
+
+    /* ── Section title ────────────────────────────────────────── */
+    .section-title {
+      font-size: 20px; font-weight: 700;
+      color: var(--green-900);
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 13px; color: var(--gray-400);
+      margin-bottom: 28px;
+    }
+
+    /* ── Form elements ────────────────────────────────────────── */
+    .form-group { margin-bottom: 20px; }
+
+    .form-group label {
+      display: block;
+      font-size: 13px; font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 7px;
+      letter-spacing: .3px;
+    }
+
+    .form-group label i {
+      margin-right: 6px;
+      color: var(--green-500);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .form-control:focus {
+      border-color: var(--green-500);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(16,185,129,.12);
+    }
+    .form-control.error-input { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+
+    .error-msg {
+      font-size: 11.5px; color: #ef4444;
+      margin-top: 5px; display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 15px 24px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px; font-weight: 600;
+      border: none; border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: .3px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(16,185,129,.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(16,185,129,.5);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--green-700);
+      border: 2px solid var(--green-500);
+    }
+    .btn-secondary:hover { background: var(--green-50); transform: translateY(-1px); }
+
+    .btn:disabled {
+      opacity: .45; cursor: not-allowed; transform: none !important; box-shadow: none !important;
+    }
+
+    /* ── Customer name greeting badge ────────────────────────── */
+    .customer-greeting {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--green-50);
+      border: 1.5px solid var(--green-100);
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      margin-bottom: 28px;
+    }
+    .customer-greeting .cg-avatar {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--green-700), var(--green-400));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--white); font-weight: 700;
+      flex-shrink: 0;
+    }
+    .customer-greeting .cg-info { display: flex; flex-direction: column; }
+    .customer-greeting .cg-label { font-size: 11px; color: var(--gray-400); font-weight: 500; }
+    .customer-greeting .cg-name { font-size: 15px; font-weight: 700; color: var(--green-900); }
+
+    /* ── Laundry item checkbox cards ─────────────────────────── */
+    .item-grid { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+
+    .item-card {
+      display: flex; align-items: center; gap: 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--gray-50);
+      user-select: none;
+    }
+    .item-card:hover { border-color: var(--green-400); background: var(--green-50); }
+    .item-card.selected {
+      border-color: var(--green-500);
+      background: var(--green-50);
+      box-shadow: 0 0 0 3px rgba(16,185,129,.1);
+    }
+
+    .item-card input[type="checkbox"] { display: none; }
+
+    .item-icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+    .item-icon-wrap.clothes  { background: rgba(59,130,246,.12); color: #3b82f6; }
+    .item-icon-wrap.towels   { background: rgba(245,158,11,.12);  color: #f59e0b; }
+    .item-icon-wrap.bedsheets{ background: rgba(168,85,247,.12);  color: #a855f7; }
+    .item-card.selected .item-icon-wrap { background: rgba(16,185,129,.15); color: var(--green-700); }
+
+    .item-info { flex: 1; }
+    .item-name { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+    .item-desc { font-size: 11.5px; color: var(--gray-400); margin-top: 1px; }
+
+    .item-qty-wrap {
+      display: flex; align-items: center; gap: 0;
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      overflow: hidden;
+      opacity: .3;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .item-card.selected .item-qty-wrap { opacity: 1; pointer-events: all; }
+    .qty-btn {
+      width: 30px; height: 30px;
+      background: none; border: none;
+      font-size: 16px; color: var(--green-700);
+      cursor: pointer; font-weight: 700;
+      transition: background var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: var(--green-50); }
+    .qty-input {
+      width: 36px; text-align: center;
+      border: none; outline: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px; font-weight: 600;
+      color: var(--gray-800); background: transparent;
+    }
+    .item-check-icon {
+      font-size: 18px; color: var(--green-500);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .item-card.selected .item-check-icon { opacity: 1; }
+
+    /* ── Billing card ─────────────────────────────────────────── */
+    .billing-section { margin-bottom: 24px; }
+
+    .weight-input-wrap { position: relative; }
+    .weight-unit {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px; font-weight: 600;
+      color: var(--green-700);
+    }
+
+    .bill-card {
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 100%);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      color: var(--white);
+      box-shadow: 0 8px 32px rgba(4,120,87,.35);
+      margin-top: 20px;
+    }
+    .bill-card .bc-header {
+      display: flex; align-items: center; gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      margin-bottom: 16px;
+    }
+    .bill-card .bc-header i { font-size: 22px; color: var(--green-300); }
+    .bill-card .bc-title { font-size: 16px; font-weight: 700; }
+    .bill-card .bc-subtitle { font-size: 11px; color: var(--green-300); }
+
+    .bill-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .bill-row .label { color: rgba(255,255,255,.7); }
+    .bill-row .value { font-weight: 600; }
+    .bill-divider { border: none; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0; }
+    .bill-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 4px;
+    }
+    .bill-total-row .total-label {
+      font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .bill-total-row .total-value {
+      font-size: 22px; font-weight: 800;
+      color: var(--green-300);
+    }
+
+    /* ── Tracking steps ───────────────────────────────────────── */
+    .tracking-container { margin-bottom: 24px; }
+
+    /* Progress bar at top */
+    .track-progress-bar-wrap {
+      background: var(--gray-200);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .track-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green-700), var(--green-400));
+      border-radius: 99px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .track-steps { display: flex; flex-direction: column; gap: 0; }
+
+    .track-step {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 0;
+      position: relative;
+    }
+
+    /* Connector line between steps */
+    .track-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px; top: 44px;
+      width: 2px; height: calc(100% - 10px);
+      background: var(--gray-200);
+      transition: background .5s;
+    }
+    .track-step.done:not(:last-child)::after { background: var(--green-400); }
+
+    .step-icon-wrap {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--gray-200);
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: all .4s cubic-bezier(.4,0,.2,1);
+      color: var(--gray-400);
+      position: relative;
+      z-index: 1;
+    }
+    .track-step.active .step-icon-wrap {
+      border-color: var(--green-500);
+      color: var(--green-600);
+      box-shadow: 0 0 0 5px rgba(16,185,129,.15);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+    .track-step.done .step-icon-wrap {
+      background: linear-gradient(135deg, var(--green-700), var(--green-400));
+      border-color: var(--green-500);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(16,185,129,.35);
+      animation: popIn .4s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes pulseDot {
+      0%,100% { box-shadow: 0 0 0 5px rgba(16,185,129,.15); }
+      50%      { box-shadow: 0 0 0 8px rgba(16,185,129,.08); }
+    }
+    @keyframes popIn {
+      0%   { transform: scale(.6); opacity: .5; }
+      60%  { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .step-text { flex: 1; }
+    .step-label { font-size: 14px; font-weight: 600; color: var(--gray-600); transition: color .3s; }
+    .track-step.done .step-label { color: var(--green-900); }
+    .track-step.active .step-label { color: var(--green-700); }
+    .step-meta { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+    .track-step.done .step-meta { color: var(--green-500); }
+
+    .step-badge {
+      font-size: 10.5px; font-weight: 600; padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--gray-100); color: var(--gray-400);
+      transition: all .3s;
+    }
+    .track-step.done .step-badge { background: var(--green-100); color: var(--green-700); }
+    .track-step.active .step-badge { background: rgba(16,185,129,.15); color: var(--green-700); animation: fadePulse 1.2s infinite; }
+    @keyframes fadePulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .5; }
+    }
+
+    /* ── Star rating ─────────────────────────────────────────── */
+    .star-group {
+      display: flex; gap: 8px;
+      margin-bottom: 20px;
+    }
+    .star {
+      font-size: 32px; color: var(--gray-200);
+      cursor: pointer;
+      transition: color var(--transition), transform var(--transition);
+    }
+    .star:hover, .star.active { color: #f59e0b; transform: scale(1.15); }
+    .star.active { animation: starPop .3s cubic-bezier(.4,0,.2,1); }
+    @keyframes starPop {
+      0%   { transform: scale(.8); }
+      60%  { transform: scale(1.3); }
+      100% { transform: scale(1.15); }
+    }
+
+    .review-textarea {
+      width: 100%; min-height: 110px;
+      resize: vertical;
+      padding: 13px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .review-textarea:focus {
+      border-color: var(--green-500);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(16,185,129,.12);
+    }
+
+    /* ── Success message ─────────────────────────────────────── */
+    .success-msg-box {
+      display: none;
+      background: var(--green-50);
+      border: 1.5px solid var(--green-300);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+      animation: slideUp .4s ease;
+    }
+    .success-msg-box.show { display: block; }
+    .success-msg-box i { font-size: 28px; color: var(--green-500); margin-bottom: 6px; display: block; }
+    .success-msg-box p { font-size: 14px; font-weight: 600; color: var(--green-900); }
+
+    /* ── Thank You page ──────────────────────────────────────── */
+    .thank-you-center {
+      text-align: center; padding: 16px 0 8px;
+    }
+    .ty-icon-wrap {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-700), var(--green-400));
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 44px; color: var(--white);
+      box-shadow: 0 12px 40px rgba(16,185,129,.45);
+      animation: bounceIn .6s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes bounceIn {
+      0%   { transform: scale(0); opacity: 0; }
+      60%  { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ty-heading {
+      font-size: 36px; font-weight: 800;
+      background: linear-gradient(90deg, var(--green-900), var(--green-500));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .ty-sub { font-size: 15px; color: var(--gray-600); margin-bottom: 6px; }
+    .ty-note { font-size: 13px; color: var(--gray-400); margin-bottom: 32px; }
+
+    /* ── Step indicator (pill nav) ───────────────────────────── */
+    .step-nav {
+      display: flex; justify-content: center; gap: 6px;
+      margin-bottom: 32px;
+    }
+    .step-dot {
+      width: 8px; height: 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.3);
+      transition: all .3s;
+    }
+    .step-dot.active {
+      background: var(--white);
+      width: 24px;
+    }
+
+    /* ── Divider ─────────────────────────────────────────────── */
+    .divider {
+      border: none; border-top: 1px solid var(--gray-200);
+      margin: 20px 0;
+    }
+
+    /* ── Responsive tweaks ───────────────────────────────────── */
+    @media (max-width: 480px) {
+      #app { padding: 16px 12px 40px; }
+      .page { padding: 28px 20px; }
+      .brand-name { font-size: 22px; }
+      .ty-heading { font-size: 28px; }
+    }
+
+    /* ── Utility ─────────────────────────────────────────────── */
+    .mt-16 { margin-top: 16px; }
+    .mt-8  { margin-top: 8px; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: 13px; color: var(--gray-400); }
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     APP ROOT
+============================================================ -->
+<div id="app">
+
+  <!-- Step indicator dots (pages 1–6) -->
+  <div class="step-nav" id="stepNav">
+    <div class="step-dot active" id="dot0"></div>
+    <div class="step-dot" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+    <div class="step-dot" id="dot4"></div>
+    <div class="step-dot" id="dot5"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 1 – CUSTOMER REGISTRATION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page active" id="page1">
+
+    <!-- Brand logo & hero -->
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-shirt"></i></div>
+      <div class="brand-name">FreshFold</div>
+      <div class="brand-tagline">Laundry Management System</div>
+    </div>
+
+    <h2 class="section-title">Create your account</h2>
+    <p class="section-sub">Register to start your laundry order</p>
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="regName"><i class="fa-regular fa-user"></i>Full Name</label>
+      <input id="regName" class="form-control" type="text" placeholder="e.g. Ravi Kumar" autocomplete="name" />
+      <span class="error-msg" id="errName">Please enter your full name.</span>
+    </div>
+
+    <!-- Register Number -->
+    <div class="form-group">
+      <label for="regNumber"><i class="fa-regular fa-id-card"></i>Register Number</label>
+      <input id="regNumber" class="form-control" type="text" placeholder="e.g. REG2025001" autocomplete="off" />
+      <span class="error-msg" id="errRegNum">Please enter a valid register number.</span>
+    </div>
+
+    <!-- Mobile Number -->
+    <div class="form-group">
+      <label for="regMobile"><i class="fa-solid fa-mobile-screen-button"></i>Mobile Number</label>
+      <input id="regMobile" class="form-control" type="tel" placeholder="10-digit mobile number" maxlength="10" autocomplete="tel" />
+      <span class="error-msg" id="errMobile">Please enter a valid 10-digit mobile number.</span>
+    </div>
+
+    <button class="btn btn-primary" id="btnRegister">
+      <i class="fa-solid fa-arrow-right-to-bracket"></i> Register
+    </button>
+
+  </section>
+  <!-- /PAGE 1 -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 2 – LAUNDRY ITEM SELECTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page" id="page2">
+
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+      <div class="brand-name">FreshFold</div>
+    </div>
+
+    <!-- Customer greeting -->
+    <div class="customer-greeting">
+      <div class="cg-avatar" id="cgAvatar">R</div>
+      <div class="cg-info">
+        <span class="cg-label">Welcome back</span>
+        <span class="cg-name" id="cgName">Customer</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Select laundry items</h2>
+    <p class="section-sub">Choose items and set quantities</p>
+
+    <!-- Item selection cards -->
+    <div class="item-grid">
+
+      <!-- Clothes -->
+      <label class="item-card" id="cardClothes">
+        <input type="checkbox" id="chkClothes" />
+        <div class="item-icon-wrap clothes"><i class="fa-solid fa-shirt"></i></div>
+        <div class="item-info">
+          <div class="item-name">Clothes</div>
+          <div class="item-desc">Shirts, pants, dresses, etc.</div>
+        </div>
+        <div class="item-qty-wrap" id="qtyWrapClothes">
+          <button class="qty-btn" type="button" data-target="qtyClothes" data-action="minus">−</button>
+          <input class="qty-input" id="qtyClothes" type="number" value="1" min="1" max="99" readonly />
+          <button class="qty-btn" type="button" data-target="qtyClothes" data-action="plus">+</button>
+        </div>
+        <i class="fa-solid fa-circle-check item-check-icon"></i>
+      </label>
+
+      <!-- Towels -->
+      <label class="item-card" id="cardTowels">
+        <input type="checkbox" id="chkTowels" />
+        <div class="item-icon-wrap towels"><i class="fa-solid fa-hands-bubbles"></i></div>
+        <div class="item-info">
+          <div class="item-name">Towels</div>
+          <div class="item-desc">Bath towels, hand towels, etc.</div>
+        </div>
+        <div class="item-qty-wrap" id="qtyWrapTowels">
+          <button class="qty-btn" type="button" data-target="qtyTowels" data-action="minus">−</button>
+          <input class="qty-input" id="qtyTowels" type="number" value="1" min="1" max="99" readonly />
+          <button class="qty-btn" type="button" data-target="qtyTowels" data-action="plus">+</button>
+        </div>
+        <i class="fa-solid fa-circle-check item-check-icon"></i>
+      </label>
+
+      <!-- Bedsheets -->
+      <label class="item-card" id="cardBedsheets">
+        <input type="checkbox" id="chkBedsheets" />
+        <div class="item-icon-wrap bedsheets"><i class="fa-solid fa-bed"></i></div>
+        <div class="item-info">
+          <div class="item-name">Bedsheets</div>
+          <div class="item-desc">Bedsheets, pillow covers, etc.</div>
+        </div>
+        <div class="item-qty-wrap" id="qtyWrapBedsheets">
+          <button class="qty-btn" type="button" data-target="qtyBedsheets" data-action="minus">−</button>
+          <input class="qty-input" id="qtyBedsheets" type="number" value="1" min="1" max="99" readonly />
+          <button class="qty-btn" type="button" data-target="qtyBedsheets" data-action="plus">+</button>
+        </div>
+        <i class="fa-solid fa-circle-check item-check-icon"></i>
+      </label>
+
+    </div>
+
+    <span class="error-msg" id="errItems" style="display:block;margin-bottom:14px;">Please select at least one item.</span>
+
+    <button class="btn btn-primary" id="btnContinue">
+      <i class="fa-solid fa-arrow-right"></i> Continue
+    </button>
+
+  </section>
+  <!-- /PAGE 2 -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 3 – WEIGHT & BILLING
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page" id="page3">
+
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+      <div class="brand-name">FreshFold</div>
+    </div>
+
+    <h2 class="section-title">Weight &amp; Billing</h2>
+    <p class="section-sub">Enter total weight to calculate your bill</p>
+
+    <div class="billing-section">
+      <div class="form-group">
+        <label for="laundryWeight"><i class="fa-solid fa-weight-hanging"></i>Total Laundry Weight</label>
+        <div class="weight-input-wrap">
+          <input id="laundryWeight" class="form-control" type="number" placeholder="e.g. 5" min="0.1" step="0.1" style="padding-right:48px;" />
+          <span class="weight-unit">kg</span>
+        </div>
+        <span class="error-msg" id="errWeight">Please enter a valid weight (minimum 0.1 kg).</span>
+      </div>
+
+      <!-- Bill card – auto-updated via JS -->
+      <div class="bill-card">
+        <div class="bc-header">
+          <i class="fa-solid fa-file-invoice"></i>
+          <div>
+            <div class="bc-title">Order Summary</div>
+            <div class="bc-subtitle">Detailed billing breakdown</div>
+          </div>
+        </div>
+
+        <div class="bill-row">
+          <span class="label"><i class="fa-solid fa-weight-hanging" style="margin-right:6px;font-size:12px;"></i>Weight</span>
+          <span class="value" id="billWeight">— kg</span>
+        </div>
+        <div class="bill-row">
+          <span class="label"><i class="fa-solid fa-tag" style="margin-right:6px;font-size:12px;"></i>Rate</span>
+          <span class="value">₹60 / kg</span>
+        </div>
+        <hr class="bill-divider" />
+        <div class="bill-row">
+          <span class="label">Subtotal</span>
+          <span class="value" id="billSubtotal">₹ 0.00</span>
+        </div>
+        <div class="bill-row">
+          <span class="label">GST (18%)</span>
+          <span class="value" id="billGst">₹ 0.00</span>
+        </div>
+        <hr class="bill-divider" />
+        <div class="bill-total-row">
+          <span class="total-label"><i class="fa-solid fa-indian-rupee-sign"></i> Grand Total</span>
+          <span class="total-value" id="billTotal">₹ 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnProceed">
+      <i class="fa-solid fa-truck-fast"></i> Proceed to Tracking
+    </button>
+
+  </section>
+  <!-- /PAGE 3 -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 4 – ORDER TRACKING
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page" id="page4">
+
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-location-dot"></i></div>
+      <div class="brand-name">FreshFold</div>
+    </div>
+
+    <h2 class="section-title">Live Order Tracking</h2>
+    <p class="section-sub">Sit back while we handle your laundry</p>
+
+    <!-- Overall progress bar -->
+    <div class="track-progress-bar-wrap">
+      <div class="track-progress-fill" id="trackProgressFill"></div>
+    </div>
+
+    <!-- Step list -->
+    <div class="tracking-container">
+      <div class="track-steps" id="trackSteps">
+
+        <div class="track-step" data-step="0">
+          <div class="step-icon-wrap"><i class="fa-solid fa-box-open"></i></div>
+          <div class="step-text">
+            <div class="step-label">Order Received</div>
+            <div class="step-meta">Your order has been confirmed</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="1">
+          <div class="step-icon-wrap"><i class="fa-solid fa-box"></i></div>
+          <div class="step-text">
+            <div class="step-label">Unboxing</div>
+            <div class="step-meta">Sorting your laundry items</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="2">
+          <div class="step-icon-wrap"><i class="fa-solid fa-spray-can-sparkles"></i></div>
+          <div class="step-text">
+            <div class="step-label">Ready to Wash</div>
+            <div class="step-meta">Pre-treating stains & sorting</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="3">
+          <div class="step-icon-wrap"><i class="fa-solid fa-rotate"></i></div>
+          <div class="step-text">
+            <div class="step-label">Washing Process</div>
+            <div class="step-meta">Machine wash in progress</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="4">
+          <div class="step-icon-wrap"><i class="fa-solid fa-wind"></i></div>
+          <div class="step-text">
+            <div class="step-label">Drying Process</div>
+            <div class="step-meta">Tumble dry &amp; air dry</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="5">
+          <div class="step-icon-wrap"><i class="fa-solid fa-layer-group"></i></div>
+          <div class="step-text">
+            <div class="step-label">Folding &amp; Processing</div>
+            <div class="step-meta">Neatly folded &amp; packed</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="6">
+          <div class="step-icon-wrap"><i class="fa-solid fa-truck"></i></div>
+          <div class="step-text">
+            <div class="step-label">Out for Delivery</div>
+            <div class="step-meta">On the way to your doorstep</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+        <div class="track-step" data-step="7">
+          <div class="step-icon-wrap"><i class="fa-solid fa-house-circle-check"></i></div>
+          <div class="step-text">
+            <div class="step-label">Delivery Successful</div>
+            <div class="step-meta">Delivered to your address</div>
+          </div>
+          <span class="step-badge">Pending</span>
+        </div>
+
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnTrackNext" disabled>
+      <i class="fa-solid fa-star"></i> Rate Your Experience
+    </button>
+
+  </section>
+  <!-- /PAGE 4 -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 5 – CUSTOMER REVIEW
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page" id="page5">
+
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-regular fa-star"></i></div>
+      <div class="brand-name">FreshFold</div>
+    </div>
+
+    <h2 class="section-title">Rate your experience</h2>
+    <p class="section-sub">Your feedback helps us serve you better</p>
+
+    <!-- Success message (shown after submit) -->
+    <div class="success-msg-box" id="reviewSuccess">
+      <i class="fa-solid fa-circle-check"></i>
+      <p>Thank you for your review! 🎉</p>
+    </div>
+
+    <!-- Star rating -->
+    <div class="form-group">
+      <label><i class="fa-solid fa-star"></i>Your Rating</label>
+      <div class="star-group" id="starGroup">
+        <i class="fa-solid fa-star star" data-val="1"></i>
+        <i class="fa-solid fa-star star" data-val="2"></i>
+        <i class="fa-solid fa-star star" data-val="3"></i>
+        <i class="fa-solid fa-star star" data-val="4"></i>
+        <i class="fa-solid fa-star star" data-val="5"></i>
+      </div>
+      <span class="error-msg" id="errRating">Please select a rating before submitting.</span>
+    </div>
+
+    <!-- Review textarea -->
+    <div class="form-group">
+      <label for="reviewText"><i class="fa-regular fa-comment-dots"></i>Your Review (optional)</label>
+      <textarea id="reviewText" class="review-textarea" placeholder="Share your experience with FreshFold…"></textarea>
+    </div>
+
+    <button class="btn btn-primary" id="btnSubmitReview">
+      <i class="fa-solid fa-paper-plane"></i> Submit Review
+    </button>
+
+    <button class="btn btn-secondary mt-16" id="btnSkipReview">
+      Skip for now
+    </button>
+
+  </section>
+  <!-- /PAGE 5 -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       PAGE 6 – THANK YOU
+  ══════════════════════════════════════════════════════════ -->
+  <section class="page" id="page6">
+
+    <div class="thank-you-center">
+
+      <!-- Big success icon -->
+      <div class="ty-icon-wrap">
+        <i class="fa-solid fa-check"></i>
+      </div>
+
+      <h1 class="ty-heading">Thank You!</h1>
+      <p class="ty-sub">Your laundry has been delivered successfully.</p>
+      <p class="ty-note">We appreciate your trust in FreshFold. <br/>See you next time! 🌿</p>
+
+      <!-- Summary chips -->
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:32px;">
+        <span style="background:var(--green-50);border:1.5px solid var(--green-200);color:var(--green-900);font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;">
+          <i class="fa-solid fa-box-open" style="margin-right:5px;"></i>Order Complete
+        </span>
+        <span style="background:var(--green-50);border:1.5px solid var(--green-200);color:var(--green-900);font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;" id="tyBillChip">
+          <i class="fa-solid fa-indian-rupee-sign" style="margin-right:5px;"></i>₹ 0.00 Paid
+        </span>
+        <span style="background:var(--green-50);border:1.5px solid var(--green-200);color:var(--green-900);font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;">
+          <i class="fa-solid fa-star" style="margin-right:5px;color:#f59e0b;"></i>Rated!
+        </span>
+      </div>
+
+      <button class="btn btn-primary" id="btnHome">
+        <i class="fa-solid fa-house"></i> Back to Home
+      </button>
+    </div>
+
+  </section>
+  <!-- /PAGE 6 -->
+
+</div>
+<!-- /APP ROOT -->
+
+<!-- ============================================================
+     EMBEDDED JAVASCRIPT
+============================================================ -->
+<script>
+  /* ── Helpers ─────────────────────────────────────────────── */
+
+  // Navigate between pages, update step dots
+  function goPage(num) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + num).classList.add('active');
+    // update step nav dots (0-indexed, matches pages 1-6)
+    document.querySelectorAll('.step-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === num - 1);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Show / hide validation error under a field
+  function setError(inputEl, msgEl, show) {
+    if (show) {
+      inputEl.classList.add('error-input');
+      msgEl.classList.add('show');
+    } else {
+      inputEl.classList.remove('error-input');
+      msgEl.classList.remove('show');
+    }
+  }
+
+  // Persist customer data in localStorage
+  function saveCustomer(data) {
+    localStorage.setItem('ff_customer', JSON.stringify(data));
+  }
+  function loadCustomer() {
+    try { return JSON.parse(localStorage.getItem('ff_customer')) || {}; } catch { return {}; }
+  }
+
+  /* ── PAGE 1: Registration ─────────────────────────────────── */
+  document.getElementById('btnRegister').addEventListener('click', () => {
+    const nameEl   = document.getElementById('regName');
+    const numEl    = document.getElementById('regNumber');
+    const mobEl    = document.getElementById('regMobile');
+    const errName  = document.getElementById('errName');
+    const errNum   = document.getElementById('errRegNum');
+    const errMob   = document.getElementById('errMobile');
+
+    const name   = nameEl.value.trim();
+    const regNum = numEl.value.trim();
+    const mobile = mobEl.value.trim();
+
+    // Validate name
+    const nameOk = name.length >= 2;
+    setError(nameEl, errName, !nameOk);
+
+    // Validate register number (alphanumeric, at least 3 chars)
+    const regOk = /^[A-Za-z0-9]{3,}$/.test(regNum);
+    setError(numEl, errNum, !regOk);
+
+    // Validate 10-digit mobile
+    const mobOk = /^[6-9]\d{9}$/.test(mobile);
+    setError(mobEl, errMob, !mobOk);
+
+    if (!nameOk || !regOk || !mobOk) return;
+
+    // Save to localStorage
+    saveCustomer({ name, regNum, mobile });
+
+    // Update Page 2 customer greeting
+    document.getElementById('cgName').textContent = name;
+    document.getElementById('cgAvatar').textContent = name.charAt(0).toUpperCase();
+
+    goPage(2);
+  });
+
+  // Clear error on input
+  ['regName','regNumber','regMobile'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      this.classList.remove('error-input');
+      const errMap = { regName:'errName', regNumber:'errRegNum', regMobile:'errMobile' };
+      document.getElementById(errMap[id]).classList.remove('show');
+    });
+  });
+
+  /* ── PAGE 2: Item Selection ───────────────────────────────── */
+
+  // Toggle item-card selected state when checkbox changes
+  const items = [
+    { card: 'cardClothes',   chk: 'chkClothes' },
+    { card: 'cardTowels',    chk: 'chkTowels' },
+    { card: 'cardBedsheets', chk: 'chkBedsheets' }
+  ];
+
+  items.forEach(({ card, chk }) => {
+    const cardEl = document.getElementById(card);
+    const chkEl  = document.getElementById(chk);
+
+    cardEl.addEventListener('click', (e) => {
+      // Prevent qty buttons from toggling the checkbox
+      if (e.target.classList.contains('qty-btn') ||
+          e.target.classList.contains('qty-input')) return;
+
+      chkEl.checked = !chkEl.checked;
+      cardEl.classList.toggle('selected', chkEl.checked);
+    });
+  });
+
+  // Quantity +/- buttons
+  document.querySelectorAll('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); // prevent card toggle
+      const targetId = btn.dataset.target;
+      const action   = btn.dataset.action;
+      const input    = document.getElementById(targetId);
+      let val = parseInt(input.value) || 1;
+      if (action === 'plus') val = Math.min(val + 1, 99);
+      if (action === 'minus') val = Math.max(val - 1, 1);
+      input.value = val;
+    });
+  });
+
+  document.getElementById('btnContinue').addEventListener('click', () => {
+    const anySelected = items.some(({ chk }) => document.getElementById(chk).checked);
+    const errEl = document.getElementById('errItems');
+
+    if (!anySelected) {
+      errEl.classList.add('show');
+      return;
+    }
+    errEl.classList.remove('show');
+
+    // Collect selection and persist
+    const selection = items
+      .filter(({ chk }) => document.getElementById(chk).checked)
+      .map(({ chk, card }) => ({
+        name: document.querySelector('#' + card + ' .item-name').textContent,
+        qty:  parseInt(document.getElementById('qty' + chk.replace('chk','')).value)
+      }));
+
+    const stored = loadCustomer();
+    stored.items = selection;
+    saveCustomer(stored);
+
+    goPage(3);
+  });
+
+  /* ── PAGE 3: Weight & Billing ─────────────────────────────── */
+  const RATE_PER_KG = 60;
+  const GST_RATE    = 0.18;
+
+  function calcBill(weightKg) {
+    const subtotal   = weightKg * RATE_PER_KG;
+    const gst        = subtotal * GST_RATE;
+    const grandTotal = subtotal + gst;
+    return { subtotal, gst, grandTotal };
+  }
+
+  function updateBillDisplay(weightKg) {
+    const { subtotal, gst, grandTotal } = calcBill(weightKg);
+    document.getElementById('billWeight').textContent  = weightKg + ' kg';
+    document.getElementById('billSubtotal').textContent = '₹ ' + subtotal.toFixed(2);
+    document.getElementById('billGst').textContent      = '₹ ' + gst.toFixed(2);
+    document.getElementById('billTotal').textContent    = '₹ ' + grandTotal.toFixed(2);
+  }
+
+  // Live bill update as user types
+  document.getElementById('laundryWeight').addEventListener('input', function() {
+    const w = parseFloat(this.value);
+    if (w > 0) { updateBillDisplay(w); }
+    this.classList.remove('error-input');
+    document.getElementById('errWeight').classList.remove('show');
+  });
+
+  document.getElementById('btnProceed').addEventListener('click', () => {
+    const weightEl  = document.getElementById('laundryWeight');
+    const errWeight = document.getElementById('errWeight');
+    const w = parseFloat(weightEl.value);
+
+    if (!w || w < 0.1) {
+      setError(weightEl, errWeight, true);
+      return;
+    }
+
+    // Save billing data
+    const { subtotal, gst, grandTotal } = calcBill(w);
+    const stored = loadCustomer();
+    stored.weight    = w;
+    stored.subtotal  = subtotal.toFixed(2);
+    stored.gst       = gst.toFixed(2);
+    stored.grandTotal= grandTotal.toFixed(2);
+    saveCustomer(stored);
+
+    // Update thank-you page chip
+    document.getElementById('tyBillChip').innerHTML =
+      '<i class="fa-solid fa-indian-rupee-sign" style="margin-right:5px;"></i>₹ ' + grandTotal.toFixed(2) + ' Paid';
+
+    // Reset and start tracking
+    startTracking();
+    goPage(4);
+  });
+
+  /* ── PAGE 4: Order Tracking Animation ────────────────────── */
+  const trackStepEls = document.querySelectorAll('.track-step');
+  const totalSteps   = trackStepEls.length;
+
+  // Labels for badge changes
+  const STEP_META = [
+    'Received', 'In progress', 'In progress', 'In progress',
+    'In progress', 'In progress', 'On the way', 'Delivered!'
+  ];
+
+  function startTracking() {
+    // Reset all steps
+    trackStepEls.forEach(el => {
+      el.classList.remove('done', 'active');
+      el.querySelector('.step-badge').textContent = 'Pending';
+    });
+    document.getElementById('trackProgressFill').style.width = '0%';
+    document.getElementById('btnTrackNext').disabled = true;
+
+    let currentStep = 0;
+
+    function advanceStep() {
+      if (currentStep >= totalSteps) {
+        // All done – enable next button
+        document.getElementById('btnTrackNext').disabled = false;
+        return;
+      }
+
+      // Mark current as active
+      trackStepEls[currentStep].classList.add('active');
+      trackStepEls[currentStep].querySelector('.step-badge').textContent = STEP_META[currentStep];
+
+      // After 0.8 s mark it done and move on
+      setTimeout(() => {
+        trackStepEls[currentStep].classList.remove('active');
+        trackStepEls[currentStep].classList.add('done');
+        trackStepEls[currentStep].querySelector('.step-icon-wrap').innerHTML = '<i class="fa-solid fa-check"></i>';
+        trackStepEls[currentStep].querySelector('.step-badge').textContent = '✓ Done';
+
+        // Update progress bar
+        const progress = ((currentStep + 1) / totalSteps) * 100;
+        document.getElementById('trackProgressFill').style.width = progress + '%';
+
+        currentStep++;
+        setTimeout(advanceStep, 1600); // wait before next step
+      }, 800);
+    }
+
+    advanceStep();
+  }
+
+  document.getElementById('btnTrackNext').addEventListener('click', () => goPage(5));
+
+  /* ── PAGE 5: Customer Review ──────────────────────────────── */
+  let selectedRating = 0;
+
+  // Star hover & click interactions
+  const starEls = document.querySelectorAll('.star');
+
+  starEls.forEach(star => {
+    // Hover highlight
+    star.addEventListener('mouseenter', () => {
+      const hoverVal = parseInt(star.dataset.val);
+      starEls.forEach((s, i) => {
+        s.style.color = i < hoverVal ? '#f59e0b' : 'var(--gray-200)';
+      });
+    });
+    star.addEventListener('mouseleave', () => {
+      starEls.forEach((s, i) => {
+        s.style.color = i < selectedRating ? '#f59e0b' : 'var(--gray-200)';
+      });
+    });
+
+    // Click to select
+    star.addEventListener('click', () => {
+      selectedRating = parseInt(star.dataset.val);
+      starEls.forEach((s, i) => {
+        s.classList.toggle('active', i < selectedRating);
+        s.style.color = i < selectedRating ? '#f59e0b' : 'var(--gray-200)';
+      });
+      document.getElementById('errRating').classList.remove('show');
+    });
+  });
+
+  document.getElementById('btnSubmitReview').addEventListener('click', () => {
+    const errRating = document.getElementById('errRating');
+    if (selectedRating === 0) {
+      errRating.classList.add('show');
+      return;
+    }
+    errRating.classList.remove('show');
+
+    // Save review
+    const stored = loadCustomer();
+    stored.rating = selectedRating;
+    stored.review = document.getElementById('reviewText').value.trim();
+    saveCustomer(stored);
+
+    // Show success message briefly, then go to thank you
+    document.getElementById('reviewSuccess').classList.add('show');
+    document.getElementById('btnSubmitReview').disabled = true;
+    document.getElementById('btnSkipReview').disabled   = true;
+
+    setTimeout(() => goPage(6), 1800);
+  });
+
+  document.getElementById('btnSkipReview').addEventListener('click', () => goPage(6));
+
+  /* ── PAGE 6: Thank You – Home button ─────────────────────── */
+  document.getElementById('btnHome').addEventListener('click', () => {
+    // Clear session data
+    localStorage.removeItem('ff_customer');
+
+    // Reset all forms
+    document.getElementById('regName').value   = '';
+    document.getElementById('regNumber').value = '';
+    document.getElementById('regMobile').value = '';
+    document.getElementById('laundryWeight').value = '';
+
+    // Reset items
+    items.forEach(({ card, chk }) => {
+      document.getElementById(chk).checked = false;
+      document.getElementById(card).classList.remove('selected');
+    });
+    ['qtyClothes','qtyTowels','qtyBedsheets'].forEach(id => {
+      document.getElementById(id).value = 1;
+    });
+
+    // Reset review
+    selectedRating = 0;
+    starEls.forEach(s => { s.classList.remove('active'); s.style.color = 'var(--gray-200)'; });
+    document.getElementById('reviewText').value = '';
+    document.getElementById('reviewSuccess').classList.remove('show');
+    document.getElementById('btnSubmitReview').disabled = false;
+    document.getElementById('btnSkipReview').disabled   = false;
+
+    // Reset bill display
+    ['billWeight','billSubtotal','billGst','billTotal'].forEach(id => {
+      document.getElementById(id).textContent =
+        id === 'billWeight' ? '— kg' : '₹ 0.00';
+    });
+
+    goPage(1);
+  });
+
+  /* ── On load: restore customer if session exists ─────────── */
+  (function init() {
+    const saved = loadCustomer();
+    if (saved.name) {
+      document.getElementById('cgName').textContent = saved.name;
+      document.getElementById('cgAvatar').textContent = saved.name.charAt(0).toUpperCase();
+    }
+  })();
+</script>
+
+</body>
+</html>
